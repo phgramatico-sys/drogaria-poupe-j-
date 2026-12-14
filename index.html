@@ -451,6 +451,8 @@ body{position:relative}
 .msg.me{background:var(--red);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
 .msg a{color:var(--red);font-weight:700}
 .msg.me a{color:#fff}
+.msg a.ai-wa{display:inline-flex;align-items:center;gap:6px;margin-top:8px;background:#25D366;color:#fff;padding:8px 14px;border-radius:999px;text-decoration:none;font-size:.85rem}
+.ai-chips button.wa{border-color:#25D366;color:#128C7E}
 .typing{display:inline-flex;gap:4px}.typing i{width:7px;height:7px;border-radius:50%;background:#bbb;animation:blink 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
 .ai-chips{display:flex;gap:6px;flex-wrap:wrap;padding:10px 12px;border-top:1px solid var(--line);background:#fff}
 .ai-chips button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 11px;font:600 .76rem Inter;cursor:pointer;color:#333}
@@ -1879,11 +1881,13 @@ document.querySelectorAll('.slide>img').forEach(img=>{const w=document.createEle
    crie um endpoint no seu servidor e informe a URL em AI_ENDPOINT. Ele deve receber
    {messages:[{role,content}]} e devolver {reply:"texto"}. Nunca coloque chave de API aqui no front-end. */
 (function(){
-  const AI_ENDPOINT=/^https?:/.test(location.protocol)?"/api/chat":""; // usa o servidor quando o site é aberto por ele
+  const USE_AI=false; // dúvidas básicas são respondidas aqui; as complexas vão para o WhatsApp. Mude para true se um dia quiser usar a IA (/api/chat + ANTHROPIC_API_KEY na Vercel)
+  const AI_ENDPOINT=USE_AI&&/^https?:/.test(location.protocol)?"/api/chat":"";
   const PN=document.getElementById('aiPanel'),M=document.getElementById('aiMsgs'),F=document.getElementById('aiForm'),I=document.getElementById('aiIn'),C=document.getElementById('aiChips');
   const hist=[];let greeted=false;
   const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
   const wa=t=>`<a href="${waLink(t)}" target="_blank" rel="noopener">falar no WhatsApp</a>`;
+  const handoff=(t,label)=>`<a class="ai-wa" href="${waLink(t)}" target="_blank" rel="noopener">💬 ${label||"Falar com a equipe no WhatsApp"}</a>`;
   const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   function linkify(s){return s.replace(/\(?11\)?\s?98882-?1494/g,m=>`<a href="${waLink("Olá! Vim pelo assistente do site.")}" target="_blank" rel="noopener">${m}</a>`).replace(/\(?11\)?\s?4354-?7452/g,m=>`<a href="tel:+551143547452">${m}</a>`).replace(/\b(SAMU 192)\b/g,'<a href="tel:192">$1</a>').replace(/@poupejasbc/g,'<a href="https://www.instagram.com/poupejasbc/" target="_blank" rel="noopener">@poupejasbc</a>')}
   function add(html,who){const d=document.createElement('div');d.className="msg "+who;d.innerHTML=html;M.appendChild(d);M.scrollTop=M.scrollHeight;return d}
@@ -1891,20 +1895,23 @@ document.querySelectorAll('.slide>img').forEach(img=>{const w=document.createEle
   const PRIZ=[[160,"creme dental Sorriso ou sabonete Dove"],[200,"porta-comprimidos"],[320,"Prestobarba ou escova dental importada"],[700,"hidratante Nivea ou shampoo Dove"],[900,"desodorante Rexona"],[1000,"copo Stanley"],[1200,"Lavitan A-Z Mulher"],[1800,"termômetro digital"],[2200,"kit de barbear"],[3000,"chapinha"],[4000,"escova elétrica"],[5400,"secador de cabelo"],[6800,"aparelho de pressão de pulso"],[7000,"monitor de glicemia"],[7500,"cafeteira elétrica"],[8000,"aparelho de inalação"],[9000,"panela de arroz elétrica"],[9500,"bomba de ar portátil"],[10000,"grill"],[14000,"micro-ondas"],[18500,"airfryer"],[22000,"TV 32 polegadas"]];
   const R=[
     {k:["emergencia","intoxic","overdose","envenen","desmai","infarto","nao consigo respirar","convuls"],a:()=>`⚠️ Em caso de emergência, ligue agora para o <b>SAMU 192</b>. Em suspeita de intoxicação, ligue também para o <b>Disque-Intoxicação 0800 722 6001</b> (Anvisa). Não espere pelo chat.`},
-    {k:["dose","dosagem","quantas gotas","quantos comprimidos","posso tomar","pode tomar","misturar","interacao","gravida","gestante","amamenta","crianca pode","bebe pode","efeito colateral","contraindica"],a:q=>`Essa é uma dúvida sobre uso de medicamento, e quem pode te orientar com segurança é o nosso <b>farmacêutico</b> (ou o seu médico). 👩‍⚕️\nVocê pode ${wa("Olá! Tenho uma dúvida para o farmacêutico: "+q)} ou passar na loja que a gente te atende pessoalmente.`},
-    {k:["horario","abre","fecha","aberto","funciona","domingo","feriado","sabado","que horas"],a:()=>`${statusTxt()}\n\n🕒 Horários da loja:\n• Seg a Sex: 07h às 21h\n• Sábado: 08h às 20h\n• Domingo e feriados: 08h às 17h`},
+    {k:["dose","dosagem","quantas gotas","quantos comprimidos","posso tomar","pode tomar","misturar","interacao","gravida","gestante","amamenta","crianca pode","bebe pode","efeito colateral","contraindica"],a:q=>`Essa é uma dúvida sobre uso de medicamento, e quem pode te orientar com segurança é o nosso <b>farmacêutico</b> (ou o seu médico). 👩‍⚕️\nMande sua pergunta pelo WhatsApp ou passe na loja que a gente te atende pessoalmente.\n${handoff("Olá! Vim pelo site. Tenho uma dúvida para o farmacêutico: "+q,"Perguntar ao farmacêutico")}`},
+    {k:["sintoma","dor de","dor no","dor na","febre","tosse","gripe","resfriado","alergia","coceira","diarreia","vomit","enjoo","garganta","remedio para","remedio pra","o que tomar","o que eu tomo","qual remedio","indica","indicacao","machucad","ferida","queimadura"],a:q=>`Para indicar o produto certo, o farmacêutico precisa entender melhor o seu caso. 👩‍⚕️ Fale com a equipe pelo WhatsApp que a gente te orienta.\nSe os sintomas forem fortes ou não passarem, procure um médico.\n${handoff("Olá! Vim pelo site. Preciso de orientação: "+q,"Falar com o farmacêutico")}`},
+    {k:["horario","abre","fecha","aberto","domingo","feriado","sabado","que horas"],a:()=>`${statusTxt()}\n\n🕒 Horários da loja:\n• Seg a Sex: 07h às 21h\n• Sábado: 08h às 20h\n• Domingo e feriados: 08h às 17h`},
     {k:["endereco","onde fica","localiza","como chegar","mapa","rua","avenida","estaciona"],a:()=>`📍 Av. Araguaia, 175 – Riacho Grande, São Bernardo do Campo – SP, CEP 09830-110.\nTemos entrada e estacionamento acessíveis. ♿\n<a href="https://www.google.com/maps/dir/?api=1&destination=-23.7781394,-46.5301241" target="_blank" rel="noopener">Abrir rota no Google Maps</a>`},
     {k:["ponto","fidelidade","brinde","trocar","resgat","programa"],a:q=>{const n=q.match(/(\d+[\.,]?\d*)/);if(n){const v=Math.floor(parseFloat(n[1].replace(/\./g,"").replace(",",".")));const ok=PRIZ.filter(p=>p[0]<=v),nx=PRIZ.find(p=>p[0]>v);return `⭐ Com R$ ${v.toLocaleString("pt-BR")} em compras você junta <b>${v.toLocaleString("pt-BR")} pontos</b>.\n${ok.length?`Já dá para trocar por: <b>${ok[ok.length-1][1]}</b>.`:"Ainda não alcança o primeiro brinde (160 pts)."}${nx?`\nFaltam ${(nx[0]-v).toLocaleString("pt-BR")} pontos para: ${nx[1]}.`:""}`}return `⭐ <b>Programa de Fidelidade:</b> a cada <b>R$ 1,00</b> gasto na loja você ganha <b>1 ponto</b>. Depois é só trocar por brindes, de creme dental (160 pts) até TV 32" (22.000 pts)!\nDica: me pergunte "quantos pontos com 500" que eu calculo. 😉\n<a href="#fidelidade">Ver todos os brindes</a>`}},
     {k:["ifood","i food"],a:()=>`🍴 Estamos no <b>iFood</b>! Procure "Drogaria Poupe Já SBC – Rio Grande" ou <a href="${LINK_IFOOD}" target="_blank" rel="noopener">abra a loja no iFood</a>.`},
     {k:["delivery","entrega","entregam","motoboy","pedir em casa","app"],a:()=>`🛵 Você pode pedir de duas formas:\n• <b>Pelo iFood</b>: <a href="${LINK_IFOOD}" target="_blank" rel="noopener">abrir a loja no iFood</a>.\n• <b>Delivery próprio</b>: faça chuva ou faça sol, é só ${wa("Olá! Quero fazer um pedido para entrega. Meu endereço é: ")}.`},
     {k:["whatsapp","telefone","contato","ligar","numero","falar com"],a:()=>`📞 Telefone: <a href="tel:+551143547452">(11) 4354-7452</a>\n💬 WhatsApp: (11) 98882-1494 – ${wa("Olá! Vim pelo site.")}\n📸 Instagram: <a href="https://www.instagram.com/poupejasbc/" target="_blank" rel="noopener">@poupejasbc</a>`},
     {k:["pressao","glicemia","injet","injecao","aplicacao","brinco","furar orelha","servico","teste rapido","vacina"],a:()=>`🩺 Serviços farmacêuticos na loja:\n• Aferição de pressão arterial\n• Teste de glicemia\n• Aplicação de injetáveis (com receita)\n• Colocação de brincos\n• Orientação farmacêutica\n• Testes rápidos (quando disponíveis)\nConfirme a disponibilidade antes de vir: ${wa("Olá! Quero saber sobre os serviços farmacêuticos.")}`},
+    {k:["tem","tem?","vende","vendem","voces tem","preco","quanto custa","quanto e","valor","estoque","disponivel","disponibilidade","encomenda"],a:q=>productAnswer(q)||`Preço e estoque mudam todo dia, então quem confirma é a nossa equipe. 😉\n${handoff("Olá! Vim pelo site. Vocês têm: "+q+" Qual o preço?","Consultar preço e estoque")}`},
     {k:["dezembro laranja","cancer de pele","protetor","filtro solar","fps","pinta","sol","melanoma"],a:()=>`🧡 No <b>Dezembro Laranja</b> a gente reforça a prevenção ao câncer de pele:
 • Use protetor solar todos os dias e reaplique
 • Evite o sol forte entre 10h e 16h
 • Use chapéu, óculos e roupas que protegem
 • Pinta que mudou? Procure um dermatologista
-Temos protetores solares na loja: ${wa("x")}`},
+Temos protetores solares na loja, inclusive infantis.
+${handoff("Olá! Vim pelo site. Quero ver opções de protetor solar.","Ver protetores no WhatsApp")}`},
     {k:["receita","receituario","controlado","antibiotico","generico"],a:()=>`🧾 Trabalhamos com genéricos e medicamentos de referência. Para medicamentos com receita, mande uma foto da receita para consultar disponibilidade e preço: ${wa("Olá! Quero consultar um medicamento da minha receita.")}\nAntibióticos e controlados exigem a apresentação da receita original na loja.`},
     {k:["convenio","pbm","laboratorio","plano","cartao desconto"],a:()=>`💳 Temos descontos de laboratórios e condições especiais. Para saber se o seu convênio ou programa é aceito: ${wa("Olá! Quero saber se vocês aceitam meu convênio/programa de desconto.")}`},
     {k:["pagamento","pix","cartao","credito","debito","dinheiro","pagar"],a:()=>`💰 No iFood o pagamento é feito pelo app. Para formas de pagamento na loja e no delivery próprio: ${wa("Olá! Quais formas de pagamento vocês aceitam?")}`},
@@ -1916,13 +1923,13 @@ Temos protetores solares na loja: ${wa("x")}`},
     const t=norm(q).split(/\s+/).filter(w=>w.length>3);
     const hits=P.filter(p=>t.some(w=>norm(p.n+" "+p.b+" "+catById[p.c].n).includes(w)));
     if(!hits.length)return null;
-    return `🛍️ Encontrei na nossa vitrine:\n${hits.slice(0,4).map(p=>"• "+p.n+" ("+p.p+")").join("\n")}\n\nPreço e disponibilidade a gente confirma rapidinho: ${wa("Olá! Vocês têm "+q+"? Qual o preço?")}`;
+    return `🛍️ Encontrei na nossa vitrine:\n${hits.slice(0,4).map(p=>"• "+p.n+" ("+p.p+")").join("\n")}\n\nPreço e disponibilidade a gente confirma rapidinho:\n${handoff("Olá! Vim pelo site. Vocês têm: "+q+" Qual o preço?","Consultar preço e estoque")}`;
   }
   function local(q){
     const n=norm(q);
     const hit=k=>k.length<=4?new RegExp('(^|[^a-z0-9])'+k+'([^a-z0-9]|$)').test(n):n.includes(k);
     for(const r of R){if(r.k.some(hit))return r.a(q)}
-    return productAnswer(q)||`Hmm, não tenho essa resposta aqui. 🤔 Mas nossa equipe responde rapidinho: ${wa(q)}.\nVocê também pode perguntar sobre horários, endereço, delivery ou pontos.`;
+    return productAnswer(q)||`Essa eu prefiro passar para a nossa equipe, que responde rapidinho. 😊\n${handoff("Olá! Vim pelo site. Minha dúvida: "+q)}\nAqui no chat eu ajudo com horários, endereço, delivery, pontos e serviços.`;
   }
   async function answer(q){
     hist.push({role:"user",content:q});
@@ -1932,13 +1939,13 @@ Temos protetores solares na loja: ${wa("x")}`},
     if(!out){await new Promise(r=>setTimeout(r,550+Math.random()*450));out=local(q)}
     ty.innerHTML=out;hist.push({role:"assistant",content:ty.textContent});M.scrollTop=M.scrollHeight;
   }
-  const CHIPS=["Estão abertos agora?","Dezembro Laranja","Como funcionam os pontos?","Vocês entregam?","Onde fica a loja?","Serviços na loja"];
-  C.innerHTML=CHIPS.map(c=>`<button type="button">${c}</button>`).join("");
+  const CHIPS=["Estão abertos agora?","Como funcionam os pontos?","Vocês entregam?","Onde fica a loja?","Serviços na loja","💬 Falar no WhatsApp"];
+  C.innerHTML=CHIPS.map(c=>`<button type="button"${c.includes("WhatsApp")?' class="wa"':""}>${c}</button>`).join("");
   C.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.textContent.includes('WhatsApp')){openWA();return}add(esc(b.textContent),"me");answer(b.textContent)});
   function openWA(){const last=[...hist].reverse().find(m=>m.role==="user");window.open(waLink(last?`Olá! Vim pelo assistente do site. Minha dúvida: ${last.content}`:"Olá! Vim pelo assistente do site e quero falar com a equipe."),"_blank");add('Abri o WhatsApp da loja para você 💬 Nossa equipe continua o atendimento por lá.',"bot")}
   
   F.onsubmit=e=>{e.preventDefault();const q=I.value.trim();if(!q)return;I.value="";add(esc(q),"me");answer(q)};
-  document.getElementById('aiBtn').onclick=()=>{PN.classList.add('on');if(!greeted){greeted=true;add(`Olá! 👋 Sou o assistente virtual da <b>Drogaria Poupe Já</b> e atendo 24 horas por dia, todos os dias. Como posso ajudar?`,"bot")}setTimeout(()=>I.focus(),100)};
+  document.getElementById('aiBtn').onclick=()=>{PN.classList.add('on');if(!greeted){greeted=true;add(`Olá! 👋 Sou o assistente virtual da <b>Drogaria Poupe Já</b> e atendo 24 horas por dia. Tiro dúvidas rápidas sobre horários, entrega, pontos e serviços. Para preço, estoque ou orientação sobre remédios, eu te passo para a equipe no WhatsApp. 😊`,"bot")}setTimeout(()=>I.focus(),100)};
   document.getElementById('aiClose').onclick=()=>PN.classList.remove('on');
 })();
 
