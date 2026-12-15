@@ -17,6 +17,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Drogaria Poupe Já São Bernardo do Campo | Riacho Grande</title>
 <meta name="description" content="Drogaria Poupe Já SBC – Av. Araguaia, 175, Riacho Grande, São Bernardo do Campo. Medicamentos, dermocosméticos, vitaminas, higiene e delivery rápido. Nota 5,0 no Google.">
+<link rel="canonical" href="https://drogaria-poupe-j.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Drogaria Poupe Já SBC">
+<meta property="og:title" content="Drogaria Poupe Já São Bernardo do Campo | Riacho Grande">
+<meta property="og:description" content="Medicamentos, dermocosméticos, vitaminas e delivery no Riacho Grande. Programa de Fidelidade: cada R$ 1,00 vira 1 ponto.">
+<meta property="og:url" content="https://drogaria-poupe-j.vercel.app/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Pharmacy","name":"Drogaria Poupe Já SBC","url":"https://drogaria-poupe-j.vercel.app/","telephone":"+55-11-4354-7452","address":{"@type":"PostalAddress","streetAddress":"Av. Araguaia, 175","addressLocality":"São Bernardo do Campo","addressRegion":"SP","postalCode":"09830-110","addressCountry":"BR"},"geo":{"@type":"GeoCoordinates","latitude":-23.7781394,"longitude":-46.5301241},"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday"],"opens":"07:00","closes":"21:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":"Saturday","opens":"08:00","closes":"20:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":"Sunday","opens":"08:00","closes":"17:00"}],"sameAs":["https://www.instagram.com/poupejasbc/"]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -460,7 +468,7 @@ body{position:relative}
 .msg.me{background:var(--red);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
 .msg a{color:var(--red);font-weight:700}
 .msg.me a{color:#fff}
-.msg a.ai-wa{display:inline-flex;align-items:center;gap:6px;margin-top:8px;background:#25D366;color:#fff;padding:8px 14px;border-radius:999px;text-decoration:none;font-size:.85rem}
+.msg a.ai-hand{display:inline-block;white-space:normal;max-width:100%;line-height:1.3;margin-top:8px;background:#25D366;color:#fff;padding:8px 14px;border-radius:999px;text-decoration:none;font-size:.85rem}
 .ai-chips button.wa{border-color:#25D366;color:#128C7E}
 .typing{display:inline-flex;gap:4px}.typing i{width:7px;height:7px;border-radius:50%;background:#bbb;animation:blink 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
 .ai-chips{display:flex;gap:6px;flex-wrap:wrap;padding:10px 12px;border-top:1px solid var(--line);background:#fff}
@@ -1896,7 +1904,7 @@ document.querySelectorAll('.slide>img').forEach(img=>{const w=document.createEle
   const hist=[];let greeted=false;
   const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
   const wa=t=>`<a href="${waLink(t)}" target="_blank" rel="noopener">falar no WhatsApp</a>`;
-  const handoff=(t,label)=>`<a class="ai-wa" href="${waLink(t)}" target="_blank" rel="noopener">💬 ${label||"Falar com a equipe no WhatsApp"}</a>`;
+  const handoff=(t,label)=>`<a class="ai-hand" href="${waLink(t)}" target="_blank" rel="noopener">💬 ${label||"Falar com a equipe no WhatsApp"}</a>`;
   const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   function linkify(s){return s.replace(/\(?11\)?\s?98882-?1494/g,m=>`<a href="${waLink("Olá! Vim pelo assistente do site.")}" target="_blank" rel="noopener">${m}</a>`).replace(/\(?11\)?\s?4354-?7452/g,m=>`<a href="tel:+551143547452">${m}</a>`).replace(/\b(SAMU 192)\b/g,'<a href="tel:192">$1</a>').replace(/@poupejasbc/g,'<a href="https://www.instagram.com/poupejasbc/" target="_blank" rel="noopener">@poupejasbc</a>')}
   function add(html,who){const d=document.createElement('div');d.className="msg "+who;d.innerHTML=html;M.appendChild(d);M.scrollTop=M.scrollHeight;return d}
