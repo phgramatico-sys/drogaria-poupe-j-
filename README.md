@@ -41,16 +41,30 @@ Site da **Drogaria Poupe Já**, uma farmácia de bairro no Riacho Grande, em Sã
 ## Estrutura
 
 ```
-index.html     site completo (imagens embutidas para um único arquivo)
+src/src.html   código-fonte do site (HTML, CSS e JS legíveis)
+src/img/       imagens, ícones e vídeo usados no site
+src/build.py   monta o index.html embutindo as imagens
+index.html     site pronto, gerado pelo build (é o que a Vercel publica)
 api/chat.js    função serverless opcional do assistente com IA (POST /api/chat)
 docs/img/      capturas de tela deste README
 ```
 
-## Rodar localmente
+## Como editar
 
-Basta abrir o `index.html` no navegador ou servir a pasta:
+Edite sempre o `src/src.html` (nunca o `index.html` direto) e gere o site de novo:
 
 ```bash
+python3 src/build.py
+```
+
+O build troca os marcadores `{{LOGO}}`, `{{DEZLAR}}` etc. pelas imagens da pasta `src/img/` em base64. Assim o site vira um único arquivo, que abre num só pedido mesmo em internet lenta. A pasta `src/` não é publicada (ver `.vercelignore`).
+
+## Rodar localmente
+
+Gere o site e sirva a pasta:
+
+```bash
+python3 src/build.py
 npx serve .
 ```
 
